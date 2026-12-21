@@ -1,17 +1,21 @@
-FROM node:20-slim
-
-RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg python3 ca-certificates curl unzip \
-  && rm -rf /var/lib/apt/lists/*
+FROM node:20
 
 WORKDIR /app
-COPY . .
-RUN if [ -f cliplens.zip ]; then unzip -o cliplens.zip -d /app; fi
-RUN grep -n "NATIVE_FORMAT" src/youtube.js
-RUN npm install --omit=dev
-RUN if [ ! -f bin/yt-dlp ]; then mkdir -p bin && curl -L https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -o bin/yt-dlp; fi
-RUN chmod +x bin/yt-dlp
 
-ENV NODE_ENV=production
-ENV PORT=3002
-EXPOSE 3002
+# Install unzip
+RUN apt-get update && apt-get install -y unzip && rm -rf /var/lib/apt/lists/*
+
+# Copy everything including cliplens.zip
+COPY . .
+
+# Unzip the project
+RUN unzip -o cliplens.zip -d /app
+
+# Install dependencies
+RUN npm install --omit=dev
+
+# Download yt-dlp
+RUN curl -L https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -o /app/bin/yt-dlp && chmod +x /app/bin/yt-dlp
+
+# Start the app
 CMD ["npm", "start"]
