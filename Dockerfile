@@ -1,21 +1,18 @@
-FROM node:20
+FROM node:20-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends unzip ffmpeg python3 ca-certificates curl \
+  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-
-# Install unzip
-RUN apt-get update && apt-get install -y unzip && rm -rf /var/lib/apt/lists/*
-
-# Copy everything including cliplens.zip
 COPY . .
 
-# Unzip the project
-RUN unzip -o cliplens.zip -d /app
+RUN if [ -f cliplens.zip ]; then unzip -o cliplens.zip -d /app; fi
 
-# Install dependencies
 RUN npm install --omit=dev
 
-# Download yt-dlp
-RUN curl -L https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -o /app/bin/yt-dlp && chmod +x /app/bin/yt-dlp
+RUN mkdir -p bin && curl -fL https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -o bin/yt-dlp && chmod +x bin/yt-dlp
 
-# Start the app
+ENV NODE_ENV=production
+ENV PORT=3002
+EXPOSE 3002
 CMD ["npm", "start"]
